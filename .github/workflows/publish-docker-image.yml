@@ -6,8 +6,21 @@ on:
       - main
   schedule:
     - cron: 0 0 * * Mon
+  workflow_dispatch:
 
 jobs:
+  # GitHub disables scheduled workflows after 60 days without repo activity.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the scheduled build enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/publish-docker-image.yml/enable
+
   build-and-push:
     runs-on: ubuntu-latest
     permissions:
